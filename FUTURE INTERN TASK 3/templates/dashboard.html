@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card shadow-sm p-4 h-100">
+      <div class="mb-4">
+        <h2 class="h5 mb-2">📤 Upload & Encrypt</h2>
+        <p class="text-muted small mb-0">Securely encrypt and store your files</p>
+      </div>
+      <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+        <div class="mb-4">
+          <label for="file" class="form-label">Choose file (max 16 MB)</label>
+          <input class="form-control" type="file" id="file" name="file" required />
+          <div class="form-text">Allowed extensions: {{ allowed_extensions|default('txt, pdf, doc, images, zip, csv') }}</div>
+        </div>
+        <button class="btn btn-success w-100" type="submit">
+          <span>🔒 Encrypt & Store</span>
+        </button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card shadow-sm p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="h5 mb-1">📁 Encrypted Files</h2>
+          <p class="text-muted small mb-0">Your securely stored files</p>
+        </div>
+        <span class="badge bg-secondary">{{ files|length }} file{{ 's' if files|length != 1 else '' }}</span>
+      </div>
+      {% if files %}
+      <div class="table-responsive">
+        <table class="table align-middle table-hover">
+          <thead>
+            <tr>
+              <th scope="col">Stored File</th>
+              <th scope="col">Original Name</th>
+              <th scope="col">Size</th>
+              <th scope="col">Last Modified</th>
+              <th scope="col" class="text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for file in files %}
+            <tr>
+              <td><code class="text-primary">{{ file.stored_name }}</code></td>
+              <td><strong>{{ file.original_name }}</strong></td>
+              <td><span class="text-muted">{{ file.size }}</span></td>
+              <td><span class="text-muted small">{{ file.modified }}</span></td>
+              <td class="text-center">
+                <a class="btn btn-outline-primary btn-sm" href="{{ url_for('download', filename=file.stored_name) }}">
+                  ⬇️ Download
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center text-muted py-5">
+        <div class="mb-3" style="font-size: 3rem;">📭</div>
+        <p class="mb-1" style="font-size: 1.125rem;">No encrypted files yet.</p>
+        <small>Upload a file to get started with secure encryption.</small>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
